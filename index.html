@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fun Math Chatbox with Cheer</title>
+<style>
+  body {
+    font-family: 'Comic Sans MS', Arial, sans-serif;
+    background: linear-gradient(to bottom, #f0f8ff, #e6f7ff);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 10px;
+    margin: 0;
+  }
+
+  #chatbox {
+    width: 100%;
+    max-width: 400px;
+    border: 2px solid #007bff;
+    border-radius: 15px;
+    background-color: #fff;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 0 15px rgba(0,0,0,0.2);
+  }
+
+  #messages {
+    flex: 1;
+    padding: 10px;
+    overflow-y: auto;
+    background-color: #f9f9f9;
+  }
+
+  .message {
+    margin: 5px 0;
+    padding: 8px 12px;
+    border-radius: 15px;
+    max-width: 80%;
+    word-wrap: break-word;
+  }
+
+  .user {
+    background-color: #d1e7dd;
+    align-self: flex-end;
+  }
+
+  .bot {
+    background-color: #e2f0fb;
+    align-self: flex-start;
+  }
+
+  #inputArea {
+    display: flex;
+    padding: 10px;
+    gap: 5px;
+    background-color: #f0f8ff;
+  }
+
+  #userInput {
+    flex: 1;
+    padding: 8px;
+    border-radius: 10px;
+    border: 1px solid #007bff;
+    font-size: 16px;
+  }
+
+  #sendBtn {
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: none;
+    background-color: #007bff;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+
+  #sendBtn:hover {
+    background-color: #0056b3;
+  }
+
+  @media screen and (max-width: 480px) {
+    #chatbox {
+      max-width: 100%;
+    }
+    #userInput {
+      font-size: 14px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div id="chatbox">
+  <div id="messages"></div>
+  <div id="inputArea">
+    <input type="text" id="userInput" placeholder="Type a math question like 2+3" />
+    <button id="sendBtn">Send</button>
+  </div>
+</div>
+
+<script>
+const sendBtn = document.getElementById("sendBtn");
+const userInput = document.getElementById("userInput");
+const messages = document.getElementById("messages");
+
+// Add message to chat
+function addMessage(sender, text) {
+  const msg = document.createElement("div");
+  msg.classList.add("message", sender === "You" ? "user" : "bot");
+  msg.innerHTML = `<strong>${sender}:</strong> ${text}`;
+  messages.appendChild(msg);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+// Normalize symbols ÷ → /, × → *
+function normalizeInput(text) {
+  return text.replace(/÷/g, "/").replace(/×/g, "*");
+}
+
+// Check multiple operations
+function hasMultipleOperations(text) {
+  const ops = text.match(/[\+\-\*\/]/g);
+  return ops && ops.length > 1;
+}
+
+// Solve math with step-by-step explanation and encouragement
+function solveMathWithSteps(text) {
+  const match = text.match(/(\d+)\s*([\+\-\*\/])\s*(\d+)/);
+  if (!match) return null;
+
+  const num1 = Number(match[1]);
+  const operator = match[2];
+  const num2 = Number(match[3]);
+
+  let answer;
+  let explanation;
+  let cheer;
+
+  switch (operator) {
+    case "+":
+      answer = num1 + num2;
+      explanation = `✨ First, add ${num1} + ${num2} = ${answer}`;
+      cheer = "🎉 Awesome! You nailed it!";
+      break;
+    case "-":
+      answer = num1 - num2;
+      explanation = `✨ First, subtract ${num2} from ${num1} = ${answer}`;
+      cheer = "👏 Great subtraction!";
+      break;
+    case "*":
+      answer = num1 * num2;
+      explanation = `✨ First, multiply ${num1} × ${num2} = ${answer}`;
+      cheer = "💪 Multiplication master!";
+      break;
+    case "/":
+      if (num2 === 0) return "❌ Oops! You cannot divide by zero.";
+      answer = num1 / num2;
+      explanation = `✨ First, divide ${num1} ÷ ${num2} = ${answer}`;
+      cheer = "🌟 Division champion!";
+      break;
+  }
+
+  return { answer, explanation, cheer };
+}
+
+// Bot response
+function getBotResponse(message) {
+  const text = message.toLowerCase();
+  const normalized = normalizeInput(text);
+
+  if (hasMultipleOperations(normalized)) {
+    return "🙂 Let's try one math question at a time. Example: 2+3";
+  }
+
+  // Greetings
+  if (text.includes("hello") || text.includes("hi")) {
+    return "👋 Hello champ! I’m your Math Helper. How can I help you today?";
+  }
+
+  // Appreciation
+  if (
+    text.includes("thanks") ||
+    text.includes("thank you") ||
+    text.includes("wow") ||
+    text.includes("nice")
+  ) {
+    return "🌟 You’re welcome champ! Keep up the great work!";
+  }
+
+  // Goodbye
+  if (text.includes("bye") || text.includes("see you")) {
+    return "👋 Take care champ! Keep practicing your math!";
+  }
+
+  // Capability question
+  if (text.includes("what") && text.includes("math") && text.includes("solve")) {
+    return "😊 I can help you with addition, subtraction, multiplication, and division!";
+  }
+
+  // Solve math
+  const resultObj = solveMathWithSteps(normalized);
+  if (resultObj !== null) {
+    if (text.includes("solve")) {
+      return `✅ Sure champ!\n${resultObj.explanation}\n🎯 Answer: ${resultObj.answer}\n${resultObj.cheer}`;
+    }
+    return `🎯 Answer: ${resultObj.answer}\n(${resultObj.explanation})\n${resultObj.cheer}`;
+  }
+
+  return "🙂 Please write a simple math question like 2+3";
+}
+
+// Send message
+function sendMessage() {
+  const input = userInput.value.trim();
+  if (!input) return;
+
+  addMessage("You", input);
+  const botReply = getBotResponse(input);
+  addMessage("Math Bot", botReply);
+
+  userInput.value = "";
+}
+
+sendBtn.addEventListener("click", sendMessage);
+
+// Enter key to send
+userInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") sendMessage();
+});
+</script>
+
+</body>
+</html>
